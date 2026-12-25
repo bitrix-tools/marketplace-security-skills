@@ -12,6 +12,12 @@
 | URL/href | `urlencode($var)` + проверка схемы (на `javascript:`) | прямая вставка в `href="..."` |
 | SQL string | placeholders `?` + bind, `(int)$id`, `$DB->ForSql($var)` | конкатенация |
 
+**Экранирование на выборке.** `CDBResult::GetNext()` возвращает `FIELD` уже HTML-экранированным, а
+сырое значение — под ключом `~FIELD`. Поэтому `<?=$arItem['NAME']?>` после `GetNext()` — не XSS в HTML
+и в атрибуте с двойными кавычками. Сырыми остаются: `~FIELD`; всё из `Fetch()`; поля с парным
+`FIELD_TYPE` = `html` (при `$bTextHtmlAuto = true`, по умолчанию). Одинарную кавычку `GetNext()` не кодирует,
+JS-контекст и URL не защищает. Перед выводом «нет экранирования» найди, какой метод заполнил массив.
+
 ## Controller actions (`\Bitrix\Main\Engine\Controller`)
 
 **Минимальный безопасный configureActions для state-changing:**
@@ -133,7 +139,7 @@ require_once $componentPath . '/' . $userControlledName;
 
 | Функция | Риск |
 |---|---|
-| `CFile::SaveFile` | Безопасна, но проверь — обрабатывается ли возвращаемое значение |
+| `CFile::SaveFile` | Вырезает скриптовые расширения и отклоняет `.htaccess`; `.html`/`.svg` пропускает. Проверь возвращаемое значение и белый список, но не заявляй RCE без обхода (§8 чек-листа) |
 | `CFile::Delete($id)` | Безопасна по `$id`, опасна если `$id` — путь |
 | `IncludeFile($path)` | Path Traversal если `$path` пользовательский |
 | `CAgent::AddAgent($string)` | RCE если строка собрана из пользовательского ввода (там eval-подобная семантика) |
@@ -151,6 +157,8 @@ require_once $componentPath . '/' . $userControlledName;
 | обфусцированный блок `base64_decode` + `call_user_func` + лицензия | лицензионный загрузчик/телеметрия: не RCE и не Information Disclosure, если нет внешнего ввода и опасного sink |
 | `getPublicHashKey()` / короткая метка от лицензии в HTML | публичный ключ лицензии — не секрет, не находка |
 | `CURLOPT_SSL_VERIFYPEER => false` к константному адресу вендора | LOW/hardening, не medium-«MITM», если в канале нет секретов |
+| `HttpClient` ходит на URL из настроек модуля | если адрес сохраняет только администратор — назначение интеграции, не SSRF (§9 чек-листа) |
+| dompdf с `isPhpEnabled` | RCE только при сыром значении в HTML; после `GetNext()` теги экранированы (§5 чек-листа) |
 | `HttpClient::setPrivateIp(false)` | это **запрет** запросов на приватные IP (защита от SSRF), а не ослабление |
 | неэкранированный вывод поля, которое сохраняет только администратор (`edit_php`/`W`) | осознанная функциональность (код счётчика, свой HTML), не stored XSS. Прямой `$_REQUEST`/`$_GET` в выводе — по-прежнему XSS |
 | `CIBlockElement::SetPropertyValueCode` от анонима | если это публичный счётчик (лайки/просмотры) с серверным учётом — штатно; если иные поля или без учёта — IDOR |
