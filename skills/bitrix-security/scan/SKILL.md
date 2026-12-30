@@ -82,7 +82,7 @@ python3 "$RECON_SCRIPT" <module_path>
 | Sink: Open Redirect | `LocalRedirect\s*\(\s*\$`, `LocalRedirect\s*\([^)]*\$_(GET|POST|REQUEST)`, `header\s*\(\s*['\"]Location:`, `->redirect\s*\(\s*\$` |
 | Sink: Header Injection | `mail\s*\(`, `->setHeader`, `AddHeader`, заголовки письма (From/To/Subject/Reply-To) из запроса без удаления `\r\n` |
 | Hardcoded secrets | `(api[_-]?key|token|secret|password|Bearer)\s*[=:]\s*['\"][A-Za-z0-9_\-\.]{16,}`, длинные base64/hex-литералы в коде |
-| Auth checks | `IsAuthorized`, `GetGroupRight`, `check_bitrix_sessid`, `ActionFilter\\\\Authentication`, `ActionFilter\\\\Csrf` |
+| Auth checks | `IsAuthorized`, `GetGroupRight`, `check_bitrix_sessid`, `ActionFilter\\Authentication`, `ActionFilter\\Csrf` |
 | Loader | `Loader::includeModule` |
 
 **Шаг 1.3.** Из вывода `recon.py` (секции по категориям) составь **in-memory** список entry points с их сигналами. Сюда входят:
