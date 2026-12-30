@@ -9,7 +9,7 @@
 | HTML body | `htmlspecialcharsbx($var)` | `<?= $var ?>` без обёртки |
 | HTML attribute | `htmlspecialcharsbx($var)` | `htmlspecialchars($var)` (по умолчанию пропускает `'`) |
 | JS context | `\Bitrix\Main\Web\Json::encode($var)`, `CUtil::JSEscape($var)`, `CUtil::PhpToJSObject($arr)` | прямая вставка `<?=$var?>` в `<script>` |
-| URL/href | `urlencode($var)` + проверка схемы (на `javascript:`) | прямая вставка в `href="..."` |
+| URL/href | разрешить только `http`, `https` и относительные URL (отклонить `javascript:`, `data:`), затем `htmlspecialcharsbx($var)`; `urlencode()` / `rawurlencode()` — только для отдельных значений query-параметров | прямая вставка в `href="..."` |
 | SQL string | placeholders `?` + bind, `(int)$id`, `$DB->ForSql($var)` | конкатенация |
 
 **Экранирование на выборке.** `CDBResult::GetNext()` возвращает `FIELD` уже HTML-экранированным, а
@@ -17,6 +17,8 @@
 и в атрибуте с двойными кавычками. Сырыми остаются: `~FIELD`; всё из `Fetch()`; поля с парным
 `FIELD_TYPE` = `html` (при `$bTextHtmlAuto = true`, по умолчанию). Одинарную кавычку `GetNext()` не кодирует,
 JS-контекст и URL не защищает. Перед выводом «нет экранирования» найди, какой метод заполнил массив.
+`_CIBElement::GetFields()` (объект из `CIBlockResult::GetNextElement()`) тоже возвращает HTML-экранированные
+поля и сырые значения под ключами `~FIELD`; для вывода этих полей действуют те же правила.
 
 ## Controller actions (`\Bitrix\Main\Engine\Controller`)
 

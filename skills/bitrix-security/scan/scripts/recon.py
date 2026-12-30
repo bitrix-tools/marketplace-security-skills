@@ -68,7 +68,7 @@ _PATTERNS = [
     ("Sink: Open Redirect", r"LocalRedirect\s*\(\s*\$|LocalRedirect\s*\([^)]*\$_(GET|POST|REQUEST)|header\s*\(\s*['\"]Location:|->redirect\s*\(\s*\$"),
     ("Sink: Header Injection", r"\bmail\s*\(|->setHeader|AddHeader"),
     ("Hardcoded secrets", r"(api[_-]?key|token|secret|password|Bearer)\s*[=:]\s*['\"][A-Za-z0-9_\-.]{16,}"),
-    ("Auth checks", r"IsAuthorized|GetGroupRight|check_bitrix_sessid|ActionFilter\\\\Authentication|ActionFilter\\\\Csrf"),
+    ("Auth checks", r"IsAuthorized|GetGroupRight|check_bitrix_sessid|ActionFilter\\Authentication|ActionFilter\\Csrf"),
     ("Loader", r"Loader::includeModule"),
     # --- folded-in safety patterns (the cheapest, highest-signal dangerous sinks) ---
     ("SAFETY: unserialize of request", r"unserialize\s*\(\s*\$_"),
