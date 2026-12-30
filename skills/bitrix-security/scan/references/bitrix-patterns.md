@@ -10,7 +10,7 @@
 | HTML attribute | `htmlspecialcharsbx($var)` | `htmlspecialchars($var)` (по умолчанию пропускает `'`) |
 | JS context | `\Bitrix\Main\Web\Json::encode($var)`, `CUtil::JSEscape($var)`, `CUtil::PhpToJSObject($arr)` | прямая вставка `<?=$var?>` в `<script>` |
 | URL/href | `urlencode($var)` + проверка схемы (на `javascript:`) | прямая вставка в `href="..."` |
-| SQL string | placeholders `?` + bind, `(int)$id`, `$DB->ForSql($var)` | конкатенация |
+| SQL string | `SqlExpression` с плейсхолдерами `?s`, `?i`, `(int)$id`, `$DB->ForSql($var)`, `$sqlHelper->forSql($var)` | конкатенация |
 
 **Экранирование на выборке.** `CDBResult::GetNext()` возвращает `FIELD` уже HTML-экранированным, а
 сырое значение — под ключом `~FIELD`. Поэтому `<?=$arItem['NAME']?>` после `GetNext()` — не XSS в HTML
@@ -91,7 +91,12 @@ if (!$USER->IsAuthorized()) {
 **Безопасно:**
 ```php
 \Bitrix\Main\Application::getConnection()
-    ->queryExecute('SELECT * FROM table WHERE ID = ?', [(int)$id]);
+    ->query(new \Bitrix\Main\DB\SqlExpression('SELECT * FROM table WHERE ID = ?i', $id)); // если SqlExpression доступен
+
+$connection = \Bitrix\Main\Application::getConnection();
+$sqlHelper = $connection->getSqlHelper();
+$safeName = $sqlHelper->forSql((string)$name);
+$connection->query("SELECT * FROM table WHERE NAME = '$safeName'");
 
 \Bitrix\Vote\VoteTable::getList([
     'filter' => ['=ID' => (int)$id],  // ORM-фильтр валидирует ключи
@@ -99,6 +104,8 @@ if (!$USER->IsAuthorized()) {
 
 $DB->Query("SELECT * FROM table WHERE ID = " . (int)$id);  // приведение типа
 ```
+
+Не считай защитой вызовы `query()`, `queryScalar()` и `queryExecute()` с массивом `$binds`: в MySQL и PostgreSQL этот массив не подставляет значения вместо `?` или `:name` и не защищает от SQL-инъекций. Для `SELECT` используется `query()`; `queryExecute()` ничего не возвращает и предназначен для `INSERT`, `UPDATE` и `DELETE`.
 
 **Опасно:**
 ```php
