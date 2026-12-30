@@ -437,10 +437,9 @@ Fingerprint связывает один и тот же finding между пов
 Материал для hash:
 
 1. `type`, приведенный к нижнему регистру и сжатый по пробелам.
-2. reviewed `severity`, приведенная к нижнему регистру.
-3. `file`, где `\` заменены на `/`, начальные `./` удалены.
-4. `line`, приведенный к строке и сжатый по пробелам.
-5. `description`, приведенный к нижнему регистру и сжатый по пробелам.
+2. `file`, где `\` заменены на `/`, начальные `./` удалены.
+3. `line`, приведенный к строке и сжатый по пробелам.
+4. `description`, приведенный к нижнему регистру и сжатый по пробелам.
 
 Поля соединяются через `\n`.
 
@@ -463,7 +462,6 @@ def normalize_file(value):
 def vulnerability_fingerprint(vuln):
     parts = [
         normalize_text(vuln.get("type")),
-        normalize_text(vuln.get("severity")),
         normalize_file(vuln.get("file")),
         normalize_text(vuln.get("line")),
         normalize_text(vuln.get("description")),
@@ -471,8 +469,9 @@ def vulnerability_fingerprint(vuln):
     return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:32]
 ```
 
-Практический вывод: если изменить описание, line, file, type или reviewed
-severity, fingerprint изменится, и журнал будет считать finding новым.
+Практический вывод: если изменить описание, line, file или type, fingerprint
+изменится, и журнал будет считать finding новым. Изменение только `severity`
+не меняет fingerprint.
 
 ## Lifecycle findings
 
